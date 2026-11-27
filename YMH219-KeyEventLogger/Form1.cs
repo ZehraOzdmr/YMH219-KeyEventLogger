@@ -13,6 +13,7 @@ namespace YMH219_KeyEventLogger
             btnStart.Click += btnStart_Click;
             btnStop.Click += btnStop_Click;
             btnClear.Click += btnClear_Click;
+            btnSave.Click += btnSave_Click;    // YENİ (Adım 6)
 
             KeyDown += Form1_KeyDown;          // Tuşa basılınca
             KeyUp += Form1_KeyUp;              // Tuş bırakılınca
@@ -84,6 +85,41 @@ namespace YMH219_KeyEventLogger
         {
             _logger.Clear();
             lstRecords.Items.Clear();
+        }
+
+        // YENİ (Adım 6): Kayıtları kullanıcının seçtiği .txt dosyasına yazar
+        private void btnSave_Click(object? sender, EventArgs e)
+        {
+            if (_logger.Records.Count == 0)
+            {
+                MessageBox.Show("Kaydedilecek kayıt yok. Önce Başlat'a basıp tuşlara bas.",
+                    "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = "Kayıtları .txt olarak kaydet",
+                Filter = "Metin dosyası (*.txt)|*.txt",
+                DefaultExt = "txt",
+                FileName = $"keylog_{DateTime.Now:yyyyMMdd_HHmmss}.txt"
+            };
+
+            if (dialog.ShowDialog() != DialogResult.OK)
+            {
+                return;   // Kullanıcı vazgeçti
+            }
+
+            if (LogStorage.TrySave(dialog.FileName, _logger.Records, out string error))
+            {
+                MessageBox.Show($"{_logger.Records.Count} kayıt dosyaya yazıldı:\n{dialog.FileName}",
+                    "Kaydedildi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+            {
+                MessageBox.Show($"Dosya kaydedilemedi:\n{error}",
+                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // ---------- Kayıt durumu göstergesi ----------
