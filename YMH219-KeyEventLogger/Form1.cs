@@ -13,13 +13,14 @@ namespace YMH219_KeyEventLogger
             btnStart.Click += btnStart_Click;
             btnStop.Click += btnStop_Click;
             btnClear.Click += btnClear_Click;
-            btnSave.Click += btnSave_Click;    // YENİ (Adım 6)
+            btnSave.Click += btnSave_Click;
 
             KeyDown += Form1_KeyDown;          // Tuşa basılınca
             KeyUp += Form1_KeyUp;              // Tuş bırakılınca
             Deactivate += Form1_Deactivate;    // Pencere arka plana geçince
 
             UpdateRecordingState();
+            UpdateStats();                     // YENİ (Adım 7)
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -48,6 +49,7 @@ namespace YMH219_KeyEventLogger
 
             lstRecords.Items.Add(record);
             lstRecords.TopIndex = lstRecords.Items.Count - 1;   // Listeyi en son kayda kaydır
+            UpdateStats();                                      // YENİ (Adım 7)
         }
 
         /// <summary>D1, D2 gibi adları "1", "2" olarak okunur yapar.</summary>
@@ -85,9 +87,10 @@ namespace YMH219_KeyEventLogger
         {
             _logger.Clear();
             lstRecords.Items.Clear();
+            UpdateStats();   // YENİ (Adım 7)
         }
 
-        // YENİ (Adım 6): Kayıtları kullanıcının seçtiği .txt dosyasına yazar
+        // Kayıtları kullanıcının seçtiği .txt dosyasına yazar
         private void btnSave_Click(object? sender, EventArgs e)
         {
             if (_logger.Records.Count == 0)
@@ -132,6 +135,32 @@ namespace YMH219_KeyEventLogger
 
             btnStart.Enabled = !recording;   // Kayıt açıkken Başlat pasif
             btnStop.Enabled = recording;     // Kayıt kapalıyken Durdur pasif
+        }
+
+        // YENİ (Adım 7): İstatistik kutusunu günceller
+        private void UpdateStats()
+        {
+            System.Text.StringBuilder text = new System.Text.StringBuilder();
+            text.AppendLine("İSTATİSTİK");
+            text.AppendLine();
+            text.AppendLine($"Toplam tuş sayısı: {_logger.TotalKeyPresses}");
+            text.AppendLine();
+            text.AppendLine("En sık kullanılan tuşlar:");
+
+            var topKeys = _logger.GetMostUsedKeys(5);
+            if (topKeys.Count == 0)
+            {
+                text.AppendLine("(henüz kayıt yok)");
+            }
+            else
+            {
+                for (int i = 0; i < topKeys.Count; i++)
+                {
+                    text.AppendLine($"{i + 1}. {topKeys[i].Key}  -  {topKeys[i].Count}");
+                }
+            }
+
+            lblStats.Text = text.ToString();
         }
     }
 }
